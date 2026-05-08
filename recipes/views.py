@@ -1,9 +1,14 @@
 import json
+import os
+from pathlib import Path
+from uuid import uuid4
 from django.shortcuts import render, redirect, get_object_or_404
 from django.http import JsonResponse
 from django.views.decorators.http import require_http_methods, require_POST
 from django.contrib import messages
 from django.urls import reverse
+from django.core.files.storage import default_storage
+from django.utils import timezone
 
 from .forms import ImageUploadForm, IngredientForm
 from .models import UploadedImage
@@ -47,8 +52,25 @@ def process_image_ajax(request):
         }, status=400)
 
     try:
-        uploaded = form.save()
-        image_path = uploaded.image.path
+        is_vercel = os.getenv('VERCEL') == '1'
+
+        if is_vercel:
+            image_file = form.cleaned_data['image']
+            now = timezone.now()
+            ext = Path(image_file.name).suffix or '.jpg'
+            storage_path = (
+                f"uploads/{now.year}/{now.month:02d}/{now.day:02d}/"
+                f"{uuid4().hex}{ext}"
+            )
+            saved_name = default_storage.save(storage_path, image_file)
+            image_path = default_storage.path(saved_name)
+            image_url = default_storage.url(saved_name)
+            uploaded_id = None
+        else:
+            uploaded = form.save()
+            image_path = uploaded.image.path
+            image_url = uploaded.image.url
+            uploaded_id = uploaded.id
 
         # Detect ingredients using AI
         ingredients = detect_ingredients_from_image(image_path)
@@ -61,13 +83,13 @@ def process_image_ajax(request):
 
         # Store in session
         request.session['detected_ingredients'] = ingredients
-        request.session['uploaded_image_url'] = uploaded.image.url
-        request.session['uploaded_image_id'] = uploaded.id
+        request.session['uploaded_image_url'] = image_url
+        request.session['uploaded_image_id'] = uploaded_id
 
         return JsonResponse({
             'success': True,
             'ingredients': ingredients,
-            'image_url': uploaded.image.url,
+            'image_url': image_url,
             'message': f'Detected {len(ingredients)} ingredient(s)!'
         })
 

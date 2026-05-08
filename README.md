@@ -134,6 +134,32 @@ To deploy on Render:
 5. Start Command: `gunicorn smart_recipe_generator.wsgi:application`
 6. Add a PostgreSQL database for production use
 
+## Deployment (Vercel)
+
+This project now includes Vercel-ready configuration files:
+
+- `vercel.json` for routing/build
+- `api/index.py` as the Django serverless entrypoint
+
+### Steps
+
+1. Push this project to GitHub.
+2. In Vercel, click **Add New Project** and import the repository.
+3. In Project Settings -> Environment Variables, set:
+   - `DJANGO_SECRET_KEY` = strong random secret
+   - `DJANGO_DEBUG` = `False`
+   - `DJANGO_ALLOWED_HOSTS` = your domain(s), for example `your-app.vercel.app`
+   - `AI_API_KEY` = your Hugging Face token (optional)
+   - `RECIPE_API_KEY` = your Spoonacular key (optional)
+4. Deploy. Vercel will run the build command from `vercel.json`:
+   - `python manage.py collectstatic --noinput`
+
+### Important runtime notes on Vercel
+
+- Static files are served via WhiteNoise.
+- Uploaded images are stored in temporary serverless storage (`/tmp`) and are not persistent.
+- Session storage uses signed cookies on Vercel to avoid database writes.
+
 ## Environment Variables Reference
 
 | Variable | Description | Required |

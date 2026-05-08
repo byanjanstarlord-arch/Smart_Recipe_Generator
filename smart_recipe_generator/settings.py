@@ -2,6 +2,7 @@
 Django settings for Smart Recipe Generator.
 """
 import os
+from tempfile import gettempdir
 from pathlib import Path
 from dotenv import load_dotenv
 
@@ -17,7 +18,20 @@ SECRET_KEY = os.getenv('DJANGO_SECRET_KEY', 'django-insecure-dev-key-change-in-p
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DJANGO_DEBUG', 'True') == 'True'
 
-ALLOWED_HOSTS = os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+IS_VERCEL = os.getenv('VERCEL') == '1'
+if IS_VERCEL:
+    DEBUG = False
+
+ALLOWED_HOSTS = [
+    host.strip() for host in os.getenv('DJANGO_ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',')
+    if host.strip()
+]
+
+if IS_VERCEL:
+    ALLOWED_HOSTS.extend(['.vercel.app'])
+    vercel_url = os.getenv('VERCEL_URL', '').strip()
+    if vercel_url:
+        ALLOWED_HOSTS.append(vercel_url)
 
 # Application definition
 INSTALLED_APPS = [
@@ -35,6 +49,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -95,12 +110,15 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = '/static/'
-STATICFILES_DIRS = [BASE_DIR / 'recipes/static']
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+STATICFILES_STORAGE = 'whitenoise.storage.CompressedManifestStaticFilesStorage'
 
 # Media files (User uploads)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+if IS_VERCEL:
+    # Vercel filesystem is read-only except for /tmp.
+    MEDIA_ROOT = Path(gettempdir()) / 'media'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -118,6 +136,9 @@ HUGGINGFACE_API_URL = os.getenv('HUGGINGFACE_API_URL', 'https://api-inference.hu
 # Session settings for favorites
 SESSION_COOKIE_AGE = 86400  # 24 hours
 SESSION_SAVE_EVERY_REQUEST = True
+if IS_VERCEL:
+    # Keep session state without requiring DB writes in serverless runtime.
+    SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 # Message tags styling
 from django.contrib.messages import constants as messages
