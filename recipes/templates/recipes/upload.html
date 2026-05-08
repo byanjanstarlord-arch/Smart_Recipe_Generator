@@ -1,0 +1,142 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Upload Ingredients - Smart Recipe Generator{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-badge">
+            <span class="badge-dot"></span>
+            AI-Powered Recipe Suggestions
+        </div>
+        <h1 class="hero-title">
+            Turn Your Ingredients<br>
+            <span class="gradient-text">Into Delicious Recipes</span>
+        </h1>
+        <p class="hero-subtitle">
+            Snap a photo of your fridge or pantry, and let our AI detect ingredients 
+            and suggest perfect recipes for your next meal.
+        </p>
+    </section>
+
+    <!-- Upload Section -->
+    <section class="upload-section">
+        <div class="upload-card">
+            <div class="upload-card-header">
+                <div class="step-indicator">
+                    <div class="step active">
+                        <span class="step-number">1</span>
+                        <span class="step-label">Upload</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-label">Detect</span>
+                    </div>
+                    <div class="step-line"></div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-label">Cook</span>
+                    </div>
+                </div>
+            </div>
+
+            <form id="uploadForm" enctype="multipart/form-data" class="upload-form">
+                {% csrf_token %}
+
+                <!-- Drag & Drop Zone -->
+                <div class="drop-zone" id="dropZone">
+                    <input type="file" name="image" id="fileInput" accept="image/*" class="file-input-hidden">
+
+                    <div class="drop-zone-content" id="dropZoneContent">
+                        <div class="drop-zone-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                <polyline points="17 8 12 3 7 8"></polyline>
+                                <line x1="12" y1="3" x2="12" y2="15"></line>
+                            </svg>
+                        </div>
+                        <p class="drop-zone-title">Drag & drop your photo here</p>
+                        <p class="drop-zone-subtitle">or click to browse files</p>
+                        <p class="drop-zone-hint">Supports JPG, PNG, GIF, WebP (max 10MB)</p>
+                    </div>
+
+                    <!-- Image Preview -->
+                    <div class="preview-container" id="previewContainer">
+                        <img src="" alt="Preview" class="preview-image" id="previewImage">
+                        <button type="button" class="preview-remove" id="removePreview" title="Remove image">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Error Message -->
+                <div class="upload-error" id="uploadError"></div>
+
+                <!-- Action Buttons -->
+                <div class="upload-actions">
+                    <button type="submit" class="btn btn-primary btn-large" id="analyzeBtn" disabled>
+                        <span class="btn-icon">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </span>
+                        <span class="btn-text">Analyze Ingredients</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="features-section">
+        <h2 class="section-title">How It Works</h2>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon feature-icon-blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Upload Photo</h3>
+                <p class="feature-desc">Take a photo of your ingredients or pantry items and upload it instantly.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon feature-icon-purple">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M17.636 17.636l-.707-.707M12 17.657V21m-4.95-2.121l-.707-.707M6 12H4m2.121-4.95l-.707-.707M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-title">AI Detection</h3>
+                <p class="feature-desc">Our AI analyzes your image and identifies all visible food ingredients automatically.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon feature-icon-orange">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"></path>
+                    </svg>
+                </div>
+                <h3 class="feature-title">Get Recipes</h3>
+                <p class="feature-desc">Receive personalized recipe suggestions based on the ingredients you have.</p>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Upload page specific logic is handled in main.js
+    document.addEventListener('DOMContentLoaded', function() {
+        initUploadPage();
+    });
+</script>
+{% endblock %}

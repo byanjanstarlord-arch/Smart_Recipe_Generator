@@ -1,0 +1,166 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}{{ recipe.title }} - Smart Recipe Generator{% endblock %}
+
+{% block content %}
+<div class="page-container page-medium">
+    <!-- Breadcrumb -->
+    <nav class="breadcrumb">
+        <a href="{% url 'recipes:home' %}" class="breadcrumb-link">Home</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="{% url 'recipes:ingredients' %}" class="breadcrumb-link">Ingredients</a>
+        <span class="breadcrumb-separator">/</span>
+        <a href="{% url 'recipes:find_recipes' %}" class="breadcrumb-link">Recipes</a>
+        <span class="breadcrumb-separator">/</span>
+        <span class="breadcrumb-current">{{ recipe.title|truncatechars:30 }}</span>
+    </nav>
+
+    <!-- Recipe Hero -->
+    <div class="recipe-hero">
+        <div class="recipe-hero-image">
+            {% if recipe.image %}
+            <img src="{{ recipe.image }}" alt="{{ recipe.title }}" class="recipe-hero-img" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            {% endif %}
+            <div class="recipe-hero-placeholder" {% if recipe.image %}style="display:none"{% endif %}>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                </svg>
+            </div>
+        </div>
+        <div class="recipe-hero-content">
+            <h1 class="recipe-hero-title">{{ recipe.title }}</h1>
+            <p class="recipe-hero-summary">{{ recipe.summary|default:''|truncatechars:200 }}</p>
+
+            <div class="recipe-hero-meta">
+                <div class="meta-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                    <span>{{ recipe.readyInMinutes }} min</span>
+                </div>
+                <div class="meta-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                        <circle cx="9" cy="7" r="4"></circle>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                    </svg>
+                    <span>{{ recipe.servings }} servings</span>
+                </div>
+                <div class="meta-badge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M22 12h-4l-3 9L9 3l-3 9H2"></path>
+                    </svg>
+                    <span>Health: {{ recipe.healthScore|default:0 }}/100</span>
+                </div>
+            </div>
+
+            <div class="recipe-hero-actions">
+                <button type="button" 
+                        class="btn {% if is_favorite %}btn-secondary{% else %}btn-primary{% endif %}"
+                        id="detailFavBtn"
+                        onclick="toggleDetailFavorite(this, '{{ recipe.id }}', '{{ recipe.title|escapejs }}', '{{ recipe.image|escapejs }}', '{{ recipe.readyInMinutes }}')">
+                    <svg viewBox="0 0 24 24" fill="{% if is_favorite %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                    </svg>
+                    {% if is_favorite %}Saved{% else %}Save to Favorites{% endif %}
+                </button>
+                {% if recipe.sourceUrl and recipe.sourceUrl != '#' %}
+                <a href="{{ recipe.sourceUrl }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                        <polyline points="15 3 21 3 21 9"></polyline>
+                        <line x1="10" y1="14" x2="21" y2="3"></line>
+                    </svg>
+                    Original Source
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipe Content Grid -->
+    <div class="recipe-content-grid">
+        <!-- Ingredients -->
+        <div class="recipe-content-card">
+            <div class="content-card-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                    <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                </svg>
+                <h2>Ingredients</h2>
+            </div>
+            <ul class="ingredients-list">
+                {% for ing in recipe.ingredients %}
+                <li class="ingredient-item">
+                    <span class="ingredient-check">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                    </span>
+                    <span class="ingredient-text">{{ ing.original|default:ing.name|title }}</span>
+                </li>
+                {% empty %}
+                <li class="ingredient-item empty">
+                    <span class="ingredient-text">No detailed ingredients available.</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Instructions -->
+        <div class="recipe-content-card">
+            <div class="content-card-header">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <h2>Instructions</h2>
+            </div>
+            <ol class="instructions-list">
+                {% for step in recipe.instructions %}
+                <li class="instruction-step">
+                    <span class="step-number">{{ forloop.counter }}</span>
+                    <p class="step-text">{{ step }}</p>
+                </li>
+                {% empty %}
+                <li class="instruction-step empty">
+                    <p class="step-text">No detailed instructions available for this recipe.</p>
+                </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </div>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+        <a href="{% url 'recipes:find_recipes' %}" class="btn btn-secondary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 17l-5-5 5-5M18 17l-5-5 5-5"></path>
+            </svg>
+            Back to Results
+        </a>
+        <a href="{% url 'recipes:home' %}" class="btn btn-ghost">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+                <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            Start Over
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const toggleFavUrl = "{% url 'recipes:toggle_favorite_ajax' %}";
+    const csrfToken = "{{ csrf_token }}";
+</script>
+{% endblock %}

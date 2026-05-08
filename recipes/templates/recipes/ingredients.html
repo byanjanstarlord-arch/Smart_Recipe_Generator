@@ -1,0 +1,137 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}Edit Ingredients - Smart Recipe Generator{% endblock %}
+
+{% block content %}
+<div class="page-container page-narrow">
+    <!-- Header -->
+    <section class="page-header">
+        <div class="step-indicator step-indicator-small">
+            <div class="step completed">
+                <span class="step-number">1</span>
+                <span class="step-label">Upload</span>
+            </div>
+            <div class="step-line active"></div>
+            <div class="step active">
+                <span class="step-number">2</span>
+                <span class="step-label">Detect</span>
+            </div>
+            <div class="step-line"></div>
+            <div class="step">
+                <span class="step-number">3</span>
+                <span class="step-label">Cook</span>
+            </div>
+        </div>
+        <h1 class="page-title">Detected Ingredients</h1>
+        <p class="page-subtitle">Review, edit, or add ingredients before finding recipes</p>
+    </section>
+
+    <div class="ingredients-layout">
+        <!-- Image Card -->
+        {% if image_url %}
+        <div class="image-preview-card">
+            <img src="{{ image_url }}" alt="Uploaded ingredients" class="uploaded-image">
+            <div class="image-overlay">
+                <span class="image-badge">Original Photo</span>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Ingredients Editor -->
+        <div class="ingredients-editor-card">
+            <div class="editor-header">
+                <h2 class="editor-title">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+                        <line x1="7" y1="7" x2="7.01" y2="7"></line>
+                    </svg>
+                    Ingredient Tags
+                </h2>
+                <span class="editor-count" id="ingredientCount">{{ ingredients|length }} items</span>
+            </div>
+
+            <!-- Ingredient Chips Container -->
+            <div class="ingredients-chips" id="ingredientsChips">
+                {% for ingredient in ingredients %}
+                <div class="ingredient-chip" data-ingredient="{{ ingredient }}">
+                    <span class="chip-text">{{ ingredient|title }}</span>
+                    <button type="button" class="chip-remove" onclick="removeIngredient(this)" aria-label="Remove {{ ingredient }}">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                {% empty %}
+                <p class="no-ingredients-hint">No ingredients detected. Add some below!</p>
+                {% endfor %}
+            </div>
+
+            <!-- Add Ingredient Input -->
+            <div class="add-ingredient-row">
+                <div class="add-input-wrapper">
+                    <input type="text" 
+                           class="add-input" 
+                           id="newIngredientInput" 
+                           placeholder="Type an ingredient and press Enter..."
+                           autocomplete="off">
+                    <button type="button" class="add-btn" id="addIngredientBtn" onclick="addIngredientFromInput()">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Quick Suggestions -->
+            <div class="suggestions-section">
+                <p class="suggestions-label">Quick add:</p>
+                <div class="suggestions-chips">
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('salt')">+ Salt</button>
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('pepper')">+ Pepper</button>
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('olive oil')">+ Olive Oil</button>
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('garlic')">+ Garlic</button>
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('onion')">+ Onion</button>
+                    <button type="button" class="suggestion-chip" onclick="quickAdd('egg')">+ Egg</button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="editor-actions">
+                <a href="{% url 'recipes:home' %}" class="btn btn-secondary">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M19 12H5M12 19l-7-7 7-7"></path>
+                    </svg>
+                    Re-upload
+                </a>
+                <button type="button" class="btn btn-primary btn-glow" id="findRecipesBtn" onclick="findRecipes()">
+                    <span class="btn-icon">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"></circle>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                    </span>
+                    Find Recipes
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden form for POSTing ingredients -->
+<form method="POST" action="{% url 'recipes:ingredients' %}" id="ingredientsForm" class="hidden">
+    {% csrf_token %}
+    <input type="hidden" name="ingredients" id="ingredientsField" value="{{ ingredients|join:"," }}">
+    <input type="hidden" name="find_recipes" value="1">
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const initialIngredients = {{ ingredients_json|safe }};
+    const updateUrl = "{% url 'recipes:update_ingredients_ajax' %}";
+    const csrfToken = "{{ csrf_token }}";
+</script>
+{% endblock %}

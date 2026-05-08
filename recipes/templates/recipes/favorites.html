@@ -1,0 +1,79 @@
+{% extends 'recipes/base.html' %}
+{% load static %}
+
+{% block title %}My Favorites - Smart Recipe Generator{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <!-- Header -->
+    <section class="page-header">
+        <h1 class="page-title">My Favorite Recipes</h1>
+        <p class="page-subtitle">Your saved recipes collection</p>
+    </section>
+
+    <!-- Favorites Grid -->
+    <section class="recipes-section">
+        {% if favorites %}
+        <div class="recipes-grid">
+            {% for recipe in favorites %}
+            <div class="recipe-card" data-recipe-id="{{ recipe.id }}">
+                <div class="recipe-image-wrap">
+                    {% if recipe.image %}
+                    <img src="{{ recipe.image }}" alt="{{ recipe.title }}" class="recipe-image" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    {% endif %}
+                    <div class="recipe-image-placeholder" {% if recipe.image %}style="display:none"{% endif %}>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                    </div>
+                    <button type="button" 
+                            class="fav-btn active" 
+                            onclick="toggleFavorite(this, '{{ recipe.id }}', '{{ recipe.title|escapejs }}', '{{ recipe.image|escapejs }}', '{{ recipe.readyInMinutes }}')"
+                            aria-label="Remove from favorites">
+                        <svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                        </svg>
+                    </button>
+                    <div class="recipe-meta-overlay">
+                        <span class="meta-item">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            {{ recipe.readyInMinutes }} min
+                        </span>
+                    </div>
+                </div>
+                <div class="recipe-card-body">
+                    <h3 class="recipe-title">{{ recipe.title }}</h3>
+                    <div class="recipe-card-footer">
+                        <a href="{% url 'recipes:recipe_detail' recipe.id %}" class="btn btn-sm btn-outline">View Recipe</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+                </svg>
+            </div>
+            <h3 class="empty-title">No Favorites Yet</h3>
+            <p class="empty-desc">Save recipes you love by clicking the heart icon on any recipe card.</p>
+            <a href="{% url 'recipes:home' %}" class="btn btn-primary">Discover Recipes</a>
+        </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const toggleFavUrl = "{% url 'recipes:toggle_favorite_ajax' %}";
+    const csrfToken = "{{ csrf_token }}";
+</script>
+{% endblock %}
